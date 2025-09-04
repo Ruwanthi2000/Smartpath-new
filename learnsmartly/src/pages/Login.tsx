@@ -1,6 +1,6 @@
 // learnsmartly/src/pages/Login.tsx
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -11,31 +11,30 @@ import {
   Card, CardContent, CardHeader, CardTitle,
   CardDescription, CardFooter
 } from '@/components/ui/card';
-import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { state } = useLocation() as { state?: { email?: string } };
 
-  const [email, setEmail] = useState(state?.email || '');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const emailRef = useRef<HTMLInputElement>(null);
+  const usernameRef = useRef<HTMLInputElement>(null);
 
-  //auto‑focus email on mount
+  // auto-focus username on mount
   useEffect(() => {
-    emailRef.current?.focus();
+    usernameRef.current?.focus();
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!email || !password) {
+    if (!username || !password) {
       toast({ title: 'Error', description: 'Please fill in all fields', variant: 'destructive' });
       return;
     }
@@ -45,25 +44,27 @@ const Login = () => {
       const res = await fetch('http://127.0.0.1:8000/api/login/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ username, password }),
       });
 
       if (!res.ok) {
         const err = await res.json();
         toast({
           title: 'Login Failed',
-          description: err.message || 'Invalid credentials',
+          description: err.error || 'Invalid credentials',
           variant: 'destructive'
         });
         return;
       }
 
-      const data = await res.json(); // { token: '...' }
+      const data = await res.json(); // { token, username, email, ... }
 
       if (rememberMe) {
         localStorage.setItem('token', data.token);
+        localStorage.setItem('username', data.username);
       } else {
         sessionStorage.setItem('token', data.token);
+        sessionStorage.setItem('username', data.username);
       }
 
       toast({ title: 'Welcome back!', description: "You've successfully logged in." });
@@ -92,19 +93,19 @@ const Login = () => {
 
             <CardContent>
               <form onSubmit={handleLogin} className="space-y-4">
-                {/* Email */}
+                {/* Username */}
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="username">Username</Label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                     <Input
-                      ref={emailRef}
-                      id="email"
-                      type="email"
-                      placeholder="you@example.com"
+                      ref={usernameRef}
+                      id="username"
+                      type="text"
+                      placeholder="yourusername"
                       className="pl-10"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
                     />
                   </div>
                 </div>

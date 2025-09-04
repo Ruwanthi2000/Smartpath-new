@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-n#8j%m7$eg-7pha9#tc)rwcnuapwobu-q*a4vi0!ytx87yprdc
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -138,27 +138,26 @@ USE_I18N = True
 USE_TZ = True
 
 # For production, you'll need to configure:
-ALLOWED_HOSTS = ['*']  # Adjust for production
-CSRF_TRUSTED_ORIGINS = ['http://localhost:3000']
+
+CSRF_TRUSTED_ORIGINS = ['http://localhost:5173']
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 # Static files
 STATIC_URL = '/assets/'
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'learnsmartly', 'dist', 'assets')]
+# STATICFILES_DIRS = [os.path.join(BASE_DIR, 'learnsmartly', 'dist', 'assets')]
 
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
-
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
+    "http://localhost:5173",
     
 ]
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
 
 
 # Default primary key field type

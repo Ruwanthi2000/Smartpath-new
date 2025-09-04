@@ -59,15 +59,26 @@ class UserPreferenceViewSet(viewsets.ModelViewSet):
         serializer.save(user=self.request.user)
 
 # Login view to get token
+
 @csrf_exempt
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login_view(request):
-    username = request.data.get('username')
+    username_or_email = request.data.get('username')
     password = request.data.get('password')
 
-    if not username or not password:
-        return Response({"error": "Please provide username and password"}, status=status.HTTP_400_BAD_REQUEST)
+    if not username_or_email or not password:
+        return Response(
+            {"error": "Please provide username/email and password"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Try to resolve email → username
+    try:
+        user_obj = User.objects.get(email=username_or_email)
+        username = user_obj.username
+    except User.DoesNotExist:
+        username = username_or_email  # fallback to normal username
 
     user = authenticate(request, username=username, password=password)
     if user is not None:
@@ -77,6 +88,7 @@ def login_view(request):
             "token": token.key,
             "user_id": user.id,
             "username": user.username,
+            "email": user.email,
         }, status=status.HTTP_200_OK)
     else:
         return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)

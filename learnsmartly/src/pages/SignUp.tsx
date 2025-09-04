@@ -1,8 +1,8 @@
-// src/pages/SignUp.tsx
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast'; // ඔයාගේ toast hook එක
 import { Mail, Lock, Loader2 } from 'lucide-react';
+import { signUp } from '@/api/users';
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -28,35 +28,17 @@ const SignUp = () => {
 
     setIsSubmitting(true);
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/users/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: name, email, password })
-      });
+      await signUp({ username: name, email, password });
+      toast({ title: 'Account created!', description: 'Redirecting to login…' });
 
-      if (!res.ok) {
-        const err = await res.json();
-        toast({
-          title: 'Signup Failed',
-          description: err.message || JSON.stringify(err),
-          variant: 'destructive'
-        });
-        return;
-      }
-
-      toast({
-        title: 'Account created!',
-        description: 'Redirecting to login…'
-      });
-
-      /* 🔑 直接 navigate – delay නැහැ (debug‑friendly) */
-      console.log('🚀 navigate("/login") firing');
+      console.log('Before navigate');
       navigate('/login', { replace: true, state: { email } });
-    } catch {
+      console.log('After navigate');
+    } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Something went wrong. Please try again later.',
-        variant: 'destructive'
+        title: 'Signup Failed',
+        description: error instanceof Error ? error.message : 'Something went wrong',
+        variant: 'destructive',
       });
     } finally {
       setIsSubmitting(false);
@@ -109,7 +91,7 @@ const SignUp = () => {
           </div>
         </div>
 
-        {/* Confirm */}
+        {/* Confirm Password */}
         <div>
           <label className="block mb-1">Confirm Password</label>
           <input

@@ -1,8 +1,7 @@
-# users/urls.py  (සම්පුර්ණ ගොනුව)
+# users/urls.py  
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import UserViewSet, UserPreferenceViewSet, login_view   # ➜  මෙම 3ක් පමණක්
-
+from .views import UserViewSet, UserPreferenceViewSet, login_view   
 router = DefaultRouter()
 router.register(r'users', UserViewSet)
 router.register(r'preferences', UserPreferenceViewSet)
