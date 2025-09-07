@@ -1,79 +1,45 @@
-// learnsmartly/src/pages/Login.tsx
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import NavBar from '@/components/NavBar';
-import Footer from '@/components/Footer';
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Card, CardContent, CardHeader, CardTitle,
-  CardDescription, CardFooter
-} from '@/components/ui/card';
-import { User, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { toast } from '@/hooks/use-toast';
+import { useSession } from '@/hooks/useAuth';
+import { Loader2, Brain, BookOpen } from 'lucide-react';
 
 const Login = () => {
-  const navigate = useNavigate();
-  const { toast } = useToast();
-
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
-  const [showPwd, setShowPwd] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
+  const { login } = useSession();
 
-  const usernameRef = useRef<HTMLInputElement>(null);
-
-  // auto-focus username on mount
-  useEffect(() => {
-    usernameRef.current?.focus();
-  }, []);
-
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!username || !password) {
-      toast({ title: 'Error', description: 'Please fill in all fields', variant: 'destructive' });
-      return;
-    }
-
     setIsSubmitting(true);
+
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/login/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-
-      if (!res.ok) {
-        const err = await res.json();
+      const success = await login(username, password);
+      
+      if (success) {
         toast({
-          title: 'Login Failed',
-          description: err.error || 'Invalid credentials',
-          variant: 'destructive'
+          title: "Welcome back!",
+          description: "Login successful. Welcome to your personalized learning experience!",
         });
-        return;
-      }
-
-      const data = await res.json(); // { token, username, email, ... }
-
-      if (rememberMe) {
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('username', data.username);
+        navigate('/');
       } else {
-        sessionStorage.setItem('token', data.token);
-        sessionStorage.setItem('username', data.username);
+        toast({
+          title: "Login Failed",
+          description: "Invalid credentials. Please try again.",
+          variant: "destructive",
+        });
       }
-
-      toast({ title: 'Welcome back!', description: "You've successfully logged in." });
-      navigate('/');
-    } catch {
+    } catch (error) {
+      console.error('Login error:', error);
       toast({
-        title: 'Error',
-        description: 'Something went wrong. Please try again later.',
-        variant: 'destructive'
+        title: "Error",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);
@@ -81,104 +47,70 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <NavBar />
-      <main className="flex-grow py-16 px-4">
-        <div className="max-w-md mx-auto">
-          <Card className="border-0 shadow-lg">
-            <CardHeader className="space-y-1">
-              <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
-              <CardDescription>Log in to continue your learning journey</CardDescription>
-            </CardHeader>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50 px-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="flex justify-center items-center mb-4">
+            <Brain className="h-8 w-8 text-brand-blue mr-2" />
+            <BookOpen className="h-8 w-8 text-brand-purple" />
+          </div>
+          <h1 className="text-3xl font-bold">Welcome Back</h1>
+          <p className="text-gray-600 mt-2">
+            Sign in to access your AI-powered learning recommendations
+          </p>
+        </div>
 
-            <CardContent>
-              <form onSubmit={handleLogin} className="space-y-4">
-                {/* Username */}
-                <div className="space-y-2">
-                  <Label htmlFor="username">Username</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    <Input
-                      ref={usernameRef}
-                      id="username"
-                      type="text"
-                      placeholder="yourusername"
-                      className="pl-10"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                {/* Password with show/hide */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="password">Password</Label>
-                    <Link to="/forgot-password" className="text-sm text-brand-blue hover:underline">
-                      Forgot password?
-                    </Link>
-                  </div>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    <Input
-                      id="password"
-                      type={showPwd ? 'text' : 'password'}
-                      placeholder="••••••••"
-                      className="pl-10 pr-10"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPwd(!showPwd)}
-                      className="absolute right-3 top-2.5 text-gray-500"
-                      aria-label={showPwd ? 'Hide password' : 'Show password'}
-                    >
-                      {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Remember me */}
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="remember"
-                    checked={rememberMe}
-                    onCheckedChange={(val) => typeof val === 'boolean' && setRememberMe(val)}
-                  />
-                  <Label htmlFor="remember" className="text-sm cursor-pointer">
-                    Remember me for 30 days
-                  </Label>
-                </div>
-
-                {/* Submit */}
-                <Button
-                  type="submit"
-                  className="w-full bg-brand-blue hover:bg-brand-blue/90"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Logging in…
-                    </>
-                  ) : 'Log in'}
-                </Button>
-              </form>
-            </CardContent>
-
-            <CardFooter className="justify-center border-t pt-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Sign In</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Input
+                  type="text"
+                  placeholder="Username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <Input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <Button 
+                type="submit" 
+                className="w-full bg-brand-blue hover:bg-brand-blue/90"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Signing In...
+                  </>
+                ) : (
+                  'Sign In'
+                )}
+              </Button>
+            </form>
+            
+            <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
                 Don't have an account?{' '}
-                <Link to="/signup" className="text-brand-blue font-medium hover:underline">
-                  Sign up
+                <Link to="/signup" className="text-brand-blue hover:underline">
+                  Sign up for free
                 </Link>
               </p>
-            </CardFooter>
-          </Card>
-        </div>
-      </main>
-      <Footer />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };

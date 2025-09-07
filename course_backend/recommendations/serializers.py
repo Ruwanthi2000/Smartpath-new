@@ -1,38 +1,55 @@
 from rest_framework import serializers
-from .models import AssessmentQuestion, AssessmentOption, UserAssessmentResponse, CourseRecommendation
-from courses.serializers import CourseSerializer
+from .models import (
+    UserAssessment, AssessmentQuestion, AssessmentOption,
+    UserAssessmentResponse, RecommendationHistory, CourseRecommendation
+)
+from courses.models import Course
 
 class AssessmentOptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = AssessmentOption
-        fields = ['id', 'text']
-        read_only_fields = ['id']
+        fields = ['id', 'option_text', 'value']
 
 class AssessmentQuestionSerializer(serializers.ModelSerializer):
     options = AssessmentOptionSerializer(many=True, read_only=True)
     
     class Meta:
         model = AssessmentQuestion
-        fields = ['id', 'text', 'order', 'options']
-        read_only_fields = ['id']
+        fields = ['id', 'question_text', 'question_type', 'order', 'options']
 
 class UserAssessmentResponseSerializer(serializers.ModelSerializer):
-    question_text = serializers.CharField(source='question.text', read_only=True)
-    selected_option_text = serializers.CharField(source='selected_option.text', read_only=True)
-    
     class Meta:
         model = UserAssessmentResponse
-        fields = [
-            'id', 'user', 'question', 'question_text', 
-            'selected_option', 'selected_option_text', 
-            'created_at'
-        ]
-        read_only_fields = ['id', 'created_at', 'question_text', 'selected_option_text']
+        fields = ['question', 'selected_option', 'text_response', 'rating_value']
+
+class UserAssessmentSerializer(serializers.ModelSerializer):
+    responses = UserAssessmentResponseSerializer(many=True, read_only=True)
+    
+    class Meta:
+        model = UserAssessment
+        fields = ['id', 'completed_at', 'score', 'responses']
 
 class CourseRecommendationSerializer(serializers.ModelSerializer):
-    course = CourseSerializer(read_only=True)
+    course_title = serializers.CharField(source='course.title', read_only=True)
+    course_platform = serializers.CharField(source='course.platform', read_only=True)
     
     class Meta:
         model = CourseRecommendation
-        fields = ['id', 'user', 'course', 'score', 'reason', 'created_at']
-        read_only_fields = ['id', 'created_at']
+        fields = [
+            'id', 'course', 'course_title', 'course_platform', 
+            'score', 'reason', 'algorithm_used', 'created_at',
+            'is_viewed', 'is_dismissed'
+        ]
+
+class RecommendationHistorySerializer(serializers.ModelSerializer):
+    recommended_courses_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = RecommendationHistory
+        fields = [
+            'id', 'query', 'algorithm_used', 'confidence_score',
+            'user_feedback', 'created_at', 'recommended_courses_count'
+        ]
+    
+    def get_recommended_courses_count(self, obj):
+        return obj.recommended_courses.count()

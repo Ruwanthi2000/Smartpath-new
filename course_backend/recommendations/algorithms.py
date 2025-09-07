@@ -2,6 +2,8 @@ import numpy as np
 from users.models import User, UserPreference
 from courses.models import Course, UserCourseInteraction
 from .models import UserAssessmentResponse, CourseRecommendation
+from sklearn.decomposition import TruncatedSVD
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 def generate_recommendations(user):
     """Generate course recommendations for a user based on their preferences and assessment responses"""
@@ -135,3 +137,15 @@ def generate_recommendation_reason(user, course, similarity):
         reasons.append(f"This course has a {int(similarity * 100)}% match with your profile.")
     
     return " ".join(reasons)
+
+def collaborative_filtering_recommendations(user, courses):
+    # Implement matrix factorization
+    pass
+
+def content_based_filtering(user_profile, courses):
+    # Enhanced content-based filtering
+    pass
+
+def hybrid_recommendations(user):
+    # Combine multiple recommendation approaches
+    pass

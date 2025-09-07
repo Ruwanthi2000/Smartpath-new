@@ -1,38 +1,45 @@
 from rest_framework import serializers
-from .models import Category, Course, UserCourseInteraction
+from .models import Course, Category, UserCourseInteraction, CourseReview
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = ['id', 'name', 'description']
-        read_only_fields = ['id']
+        fields = ['id', 'name', 'description', 'created_at']
 
 class CourseSerializer(serializers.ModelSerializer):
     categories = CategorySerializer(many=True, read_only=True)
-    category_ids = serializers.PrimaryKeyRelatedField(
-        many=True, 
-        write_only=True,
-        queryset=Category.objects.all(),
-        source='categories'
-    )
+    is_free = serializers.ReadOnlyField()
+    discount_percentage = serializers.ReadOnlyField()
     
     class Meta:
         model = Course
         fields = [
-            'id', 'title', 'description', 'image', 'instructor', 
-            'duration', 'categories', 'category_ids', 'difficulty_level', 
-            'learning_style', 'created_at', 'updated_at'
+            'id', 'title', 'description', 'instructor', 'platform',
+            'external_url', 'external_id', 'duration', 'difficulty_level',
+            'learning_style', 'language', 'price', 'original_price',
+            'rating', 'review_count', 'enrollment_count', 'categories',
+            'skills_taught', 'prerequisites', 'is_active', 'last_updated',
+            'created_at', 'updated_at', 'is_free', 'discount_percentage'
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at']
 
 class UserCourseInteractionSerializer(serializers.ModelSerializer):
     course_title = serializers.CharField(source='course.title', read_only=True)
+    course_platform = serializers.CharField(source='course.platform', read_only=True)
     
     class Meta:
         model = UserCourseInteraction
         fields = [
-            'id', 'user', 'course', 'course_title', 'rating', 
-            'is_bookmarked', 'is_enrolled', 'progress', 
-            'created_at', 'updated_at'
+            'id', 'course', 'course_title', 'course_platform',
+            'interaction_type', 'rating', 'review_text',
+            'progress_percentage', 'timestamp'
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at', 'course_title']
+
+class CourseReviewSerializer(serializers.ModelSerializer):
+    user_username = serializers.CharField(source='user.username', read_only=True)
+    
+    class Meta:
+        model = CourseReview
+        fields = [
+            'id', 'user_username', 'rating', 'review_text',
+            'is_verified', 'helpful_count', 'created_at'
+        ]

@@ -16,7 +16,7 @@ interface Testimonial {
 const testimonials: Testimonial[] = [
   {
     id: 1,
-    name: 'Sarah Johnson',
+    name: 'Supun Dayas',
     role: 'Data Scientist at Tech Co',
     avatar: 'https://randomuser.me/api/portraits/women/44.jpg',
     content: 'The AI recommendations were spot on! I was trying to transition into data science, and the learning path LearnSmartly created for me was perfect. It filled my knowledge gaps and helped me land my dream job.',
@@ -25,7 +25,7 @@ const testimonials: Testimonial[] = [
   },
   {
     id: 2,
-    name: 'Michael Chen',
+    name: 'Michael perera',
     role: 'Web Developer',
     avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
     content: 'I was overwhelmed by the number of web development courses out there. LearnSmartly analyzed my skill level and learning style, then recommended exactly what I needed. The personalization is incredible!',
@@ -34,7 +34,7 @@ const testimonials: Testimonial[] = [
   },
   {
     id: 3,
-    name: 'Emily Rodriguez',
+    name: 'Chathuri Subhasinhe',
     role: 'UI/UX Designer',
     avatar: 'https://randomuser.me/api/portraits/women/68.jpg',
     content: 'As someone with a busy schedule, I needed efficient learning recommendations. The platform understood my time constraints and suggested courses that fit perfectly into my lifestyle while maximizing my skill development.',

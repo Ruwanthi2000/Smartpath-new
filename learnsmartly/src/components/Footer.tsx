@@ -1,116 +1,85 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Facebook, Twitter, Instagram, Linkedin, Mail } from 'lucide-react';
+import { Brain, BookOpen, Mail, Phone, MapPin } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-gray-50 pt-16 pb-8">
-      <div className="container mx-auto px-4">
+    <footer className="bg-gray-900 text-white py-12 px-4">
+      <div className="container mx-auto max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-1">
-            <Link to="/" className="flex items-center space-x-2">
-              <GraduationCap className="h-8 w-8 text-brand-blue" />
-              <span className="text-xl font-bold bg-gradient-to-r from-brand-blue to-brand-purple bg-clip-text text-transparent">
-                LearnSmartly
-              </span>
-            </Link>
-            <p className="mt-4 text-gray-600">
-              AI-powered personalized learning paths to help you achieve your goals.
+          {/* Brand */}
+          <div className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <Brain className="h-8 w-8 text-brand-blue" />
+              <span className="text-xl font-bold">LearnSmartly</span>
+            </div>
+            <p className="text-gray-400 text-sm">
+              AI-powered learning platform helping you discover the perfect courses from top platforms worldwide.
             </p>
-            <div className="flex space-x-4 mt-6">
-              <a href="#" className="text-gray-500 hover:text-brand-blue">
-                <Facebook size={20} />
-              </a>
-              <a href="#" className="text-gray-500 hover:text-brand-blue">
-                <Twitter size={20} />
-              </a>
-              <a href="#" className="text-gray-500 hover:text-brand-blue">
-                <Instagram size={20} />
-              </a>
-              <a href="#" className="text-gray-500 hover:text-brand-blue">
-                <Linkedin size={20} />
-              </a>
+          </div>
+
+          {/* Quick Links */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Quick Links</h3>
+            <div className="space-y-2">
+              <Link to="/courses" className="block text-gray-400 hover:text-white transition-colors">
+                Browse Courses
+              </Link>
+              <Link to="/learning-paths" className="block text-gray-400 hover:text-white transition-colors">
+                Learning Paths
+              </Link>
+              <Link to="/how-it-works" className="block text-gray-400 hover:text-white transition-colors">
+                How It Works
+              </Link>
+              <Link to="/about" className="block text-gray-400 hover:text-white transition-colors">
+                About Us
+              </Link>
             </div>
           </div>
 
-          <div>
-            <h3 className="font-semibold text-lg mb-4">Platform</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/courses" className="text-gray-600 hover:text-brand-blue">
-                  Browse Courses
-                </Link>
-              </li>
-              <li>
-                <Link to="/paths" className="text-gray-600 hover:text-brand-blue">
-                  Learning Paths
-                </Link>
-              </li>
-              <li>
-                <Link to="/assessment" className="text-gray-600 hover:text-brand-blue">
-                  Skill Assessment
-                </Link>
-              </li>
-              <li>
-                <Link to="/profile" className="text-gray-600 hover:text-brand-blue">
-                  Your Profile
-                </Link>
-              </li>
-            </ul>
+          {/* Support */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Support</h3>
+            <div className="space-y-2">
+              <Link to="/contact" className="block text-gray-400 hover:text-white transition-colors">
+                Contact Us
+              </Link>
+              <Link to="/careers" className="block text-gray-400 hover:text-white transition-colors">
+                Careers
+              </Link>
+              <Link to="/terms" className="block text-gray-400 hover:text-white transition-colors">
+                Terms of Service
+              </Link>
+              <Link to="/privacy" className="block text-gray-400 hover:text-white transition-colors">
+                Privacy Policy
+              </Link>
+            </div>
           </div>
 
-          <div>
-            <h3 className="font-semibold text-lg mb-4">Company</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/about" className="text-gray-600 hover:text-brand-blue">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link to="/careers" className="text-gray-600 hover:text-brand-blue">
-                  Careers
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog" className="text-gray-600 hover:text-brand-blue">
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-gray-600 hover:text-brand-blue">
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-lg mb-4">Legal</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/terms" className="text-gray-600 hover:text-brand-blue">
-                  Terms of Service
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy" className="text-gray-600 hover:text-brand-blue">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/cookies" className="text-gray-600 hover:text-brand-blue">
-                  Cookie Policy
-                </Link>
-              </li>
-            </ul>
+          {/* Contact */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Contact</h3>
+            <div className="space-y-2">
+              <div className="flex items-center text-gray-400">
+                <Mail className="h-4 w-4 mr-2" />
+                <span className="text-sm">contact@learnsmartly.com</span>
+              </div>
+              <div className="flex items-center text-gray-400">
+                <Phone className="h-4 w-4 mr-2" />
+                <span className="text-sm">+94 777733344</span>
+              </div>
+              <div className="flex items-center text-gray-400">
+                <MapPin className="h-4 w-4 mr-2" />
+                <span className="text-sm">Kurunegala, Sri Lanka</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="border-t border-gray-200 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+        <div className="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-500 text-sm">
             © {currentYear} LearnSmartly. All rights reserved.
           </p>

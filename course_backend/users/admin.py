@@ -4,30 +4,19 @@ from .models import User, UserPreference
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    model = User
-
-    # base fieldsets copy list 
-    fieldsets = list(BaseUserAdmin.fieldsets)
-    # 'bio' field 
-    fieldsets.append(
-        ('Additional Info', {
-            'fields': ('bio',)
-        })
+    list_display = ('username', 'email', 'first_name', 'last_name', 'is_staff', 'date_joined')
+    list_filter = ('is_staff', 'is_superuser', 'is_active', 'date_joined')
+    search_fields = ('username', 'first_name', 'last_name', 'email')
+    ordering = ('username',)
+    
+    fieldsets = BaseUserAdmin.fieldsets + (
+        ('Additional Info', {'fields': ('bio', 'date_of_birth', 'phone_number', 'profile_picture')}),
+        ('Learning Profile', {'fields': ('current_skill_level', 'preferred_languages')}),
     )
-    # list to tuple add
-    fieldsets = tuple(fieldsets)
-
-    # add_fieldsets 
-    add_fieldsets = list(BaseUserAdmin.add_fieldsets)
-    add_fieldsets.append(
-        ('Additional Info', {
-            'fields': ('bio',)
-        })
-    )
-    add_fieldsets = tuple(add_fieldsets)
 
 @admin.register(UserPreference)
 class UserPreferenceAdmin(admin.ModelAdmin):
-    list_display = ('user', 'learning_style', 'time_availability', 'difficulty_preference')
-    list_filter = ('learning_style', 'time_availability', 'difficulty_preference')
-    search_fields = ('user__username',)
+    list_display = ('user', 'preferred_difficulty', 'learning_style', 'time_availability', 'budget_range')
+    list_filter = ('preferred_difficulty', 'learning_style', 'time_availability', 'budget_range')
+    search_fields = ('user__username', 'career_goals', 'interests')
+    readonly_fields = ('created_at', 'updated_at')

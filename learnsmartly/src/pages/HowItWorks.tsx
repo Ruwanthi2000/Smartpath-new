@@ -4,9 +4,67 @@ import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BrainCircuit, BookOpen, Gauge, Sparkles, BarChart, Target, RotateCw, Share2 } from 'lucide-react';
+import { ArrowRight, BrainCircuit, BookOpen, Gauge, Sparkles, BarChart, Target, RotateCw, Share2, UserPlus, ClipboardList, CheckCircle } from 'lucide-react';
 
 const HowItWorksPage = () => {
+  const steps = [
+    {
+      icon: <UserPlus className="h-12 w-12 text-blue-600" />,
+      title: "1. Sign Up & Create Profile",
+      description: "Create your account and set up your learning profile with basic information about your goals and interests.",
+      details: [
+        "Quick registration process",
+        "Set learning goals and preferences",
+        "Choose your areas of interest",
+        "Optional: Add current experience level"
+      ]
+    },
+    {
+      icon: <ClipboardList className="h-12 w-12 text-green-600" />,
+      title: "2. Take Skill Assessment",
+      description: "Complete our comprehensive AI-powered skill assessment to identify your current abilities and knowledge gaps.",
+      details: [
+        "11 different skill categories",
+        "Multiple choice and scenario-based questions",
+        "Adaptive questioning based on your responses",
+        "Takes 10-15 minutes to complete"
+      ]
+    },
+    {
+      icon: <BrainCircuit className="h-12 w-12 text-purple-600" />,
+      title: "3. AI Analysis & Processing",
+      description: "Our advanced AI system analyzes your responses using RAG and LLM technology to understand your learning needs.",
+      details: [
+        "RAG (Retrieval-Augmented Generation) processing",
+        "OpenAI GPT analysis of your skill gaps",
+        "Matching with relevant course database",
+        "Personalized learning path generation"
+      ]
+    },
+    {
+      icon: <Target className="h-12 w-12 text-yellow-600" />,
+      title: "4. Get Personalized Recommendations",
+      description: "Receive tailored course recommendations from top platforms like Coursera, Udemy, and edX based on your assessment.",
+      details: [
+        "Courses matched to your skill level",
+        "Recommendations from 100+ courses",
+        "Match percentages and reasoning",
+        "Multiple difficulty levels available"
+      ]
+    },
+    {
+      icon: <RotateCw className="h-12 w-12 text-red-600" />,
+      title: "5. Start Learning & Track Progress",
+      description: "Begin your learning journey with recommended courses and track your progress as you develop new skills.",
+      details: [
+        "Direct links to course platforms",
+        "Progress tracking dashboard",
+        "Skill improvement monitoring",
+        "Continuous recommendations updates"
+      ]
+    }
+  ];
+
   return (
     <div className="min-h-screen flex flex-col">
       <NavBar />
@@ -14,11 +72,16 @@ const HowItWorksPage = () => {
         {/* Hero Section */}
         <section className="py-20 px-4 bg-gradient-to-r from-blue-50 to-purple-50">
           <div className="container mx-auto text-center max-w-4xl">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
-              How Our AI Powers Your Learning Journey
+            <div className="flex justify-center items-center mb-6">
+              <Sparkles className="h-16 w-16 text-brand-blue mr-4" />
+              <BookOpen className="h-16 w-16 text-brand-purple" />
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-brand-blue to-brand-purple bg-clip-text text-transparent">
+              How LearnSmartly Works
             </h1>
             <p className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
-              Discover how LearnSmartly uses advanced AI algorithms to create personalized learning experiences that help you achieve your goals faster.
+              Discover how our AI-powered platform transforms your learning journey with personalized
+              course recommendations and intelligent skill assessment.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Link to="/signup">
@@ -36,10 +99,95 @@ const HowItWorksPage = () => {
           </div>
         </section>
 
-        {/* How It Works Steps */}
-        <section className="py-20 px-4">
+        {/* Step-by-Step Process */}
+        <section className="py-20 px-4 bg-white">
           <div className="container mx-auto max-w-6xl">
-            <h2 className="text-3xl font-bold text-center mb-16">The Process</h2>
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900">
+                Your Learning Journey in 5 Simple Steps
+              </h2>
+              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+                From assessment to achievement - here's how we help you find and master the perfect courses
+              </p>
+            </div>
+
+            <div className="space-y-12">
+              {steps.map((step, index) => (
+                <div key={index} className="flex flex-col lg:flex-row items-center gap-8">
+                  <div className="flex-shrink-0">
+                    <div className="w-24 h-24 rounded-full bg-gray-50 flex items-center justify-center border-2 border-gray-200">
+                      {step.icon}
+                    </div>
+                  </div>
+
+                  <div className="flex-1 text-center lg:text-left">
+                    <h3 className="text-2xl font-bold mb-4 text-gray-900">
+                      {step.title}
+                    </h3>
+                    <p className="text-lg text-gray-600 mb-6">
+                      {step.description}
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {step.details.map((detail, detailIndex) => (
+                        <div key={detailIndex} className="flex items-center gap-2">
+                          <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0" />
+                          <span className="text-gray-700">{detail}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {index < steps.length - 1 && (
+                    <div className="hidden lg:block">
+                      <ArrowRight className="h-8 w-8 text-gray-400" />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Technology Stack */}
+        <section className="py-20 px-4 bg-gray-50">
+          <div className="container mx-auto max-w-4xl text-center">
+            <h2 className="text-3xl md:text-4xl font-bold mb-8 text-gray-900">
+              Powered by Advanced AI Technology
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+              <div className="p-6 rounded-lg bg-blue-50">
+                <BrainCircuit className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold mb-2">RAG Technology</h3>
+                <p className="text-gray-600">
+                  Retrieval-Augmented Generation processes your assessment and matches it with our knowledge base.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-lg bg-purple-50">
+                <Sparkles className="h-12 w-12 text-purple-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold mb-2">OpenAI GPT</h3>
+                <p className="text-gray-600">
+                  Large Language Models analyze your skills and generate personalized learning recommendations.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-lg bg-green-50">
+                <Target className="h-12 w-12 text-green-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold mb-2">Smart Matching</h3>
+                <p className="text-gray-600">
+                  Advanced algorithms match you with the most suitable courses based on your unique profile.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Course Statistics */}
+        <section className="py-20 px-4 bg-white">
+          <div className="container mx-auto max-w-4xl text-center">
+            <h2 className="text-3xl font-bold mb-12">Course Database</h2>
             
             <div className="grid md:grid-cols-2 gap-16 items-center mb-20">
               <div>

@@ -1,12 +1,63 @@
 
 import React from 'react';
+import { Link } from 'react-router-dom';
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
-import { Mail, ArrowRight, GraduationCap, Globe, Users, Trophy, Clock, CheckCircle2 } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { 
+  Users, 
+  Target, 
+  CheckCircle2, 
+  ArrowRight,
+  Brain,
+  Globe,
+  Award,
+  TrendingUp,
+  Heart,
+  Lightbulb
+} from 'lucide-react';
 
 const About = () => {
+  const teamMembers = [
+    {
+      name: 'Tharanga Pradeep',
+      role: 'Co-Founder & CEO',
+      image: 'https://randomuser.me/api/portraits/men/69.jpg',
+      bio: 'Former Education Technology Director with a passion for making quality education accessible to everyone.',
+    },
+    {
+      name: 'Wathsala Dasanayaka',
+      role: 'Co-Founder & CTO',
+      image: 'https://randomuser.me/api/portraits/women/43.jpg',
+      bio: 'AI researcher with a Ph.D. in Machine Learning and 10+ years of experience in educational technology.',
+    },
+    {
+      name: 'Thisara Dasanayaka',
+      role: 'Head of Product',
+      image: 'https://randomuser.me/api/portraits/men/77.jpg',
+      bio: 'Product leader with experience at top EdTech companies, passionate about user-centered design.',
+    },
+    {
+      name: 'Ruwanthi Wathsala',
+      role: 'Head of AI Research',
+      image: 'https://randomuser.me/api/portraits/women/79.jpg',
+      bio: 'PhD in Computer Science, specializing in recommendation systems and natural language processing.',
+    },
+    {
+      name: 'Madhava Edirisinghe',
+      role: 'Head of Engineering',
+      image: 'https://randomuser.me/api/portraits/men/67.jpg',
+      bio: 'Full-stack engineer with 15+ years building scalable educational platforms.',
+    },
+    {
+      name: 'Kalani Mendis',
+      role: 'Head of Design',
+      image: 'https://randomuser.me/api/portraits/women/26.jpg',
+      bio: 'UX designer focused on creating intuitive learning experiences that delight users.',
+    }
+  ];
+
   return (
     <div className="min-h-screen flex flex-col">
       <NavBar />
@@ -42,58 +93,43 @@ const About = () => {
               />
               <div className="absolute -bottom-4 -right-4 bg-white p-4 rounded-lg shadow-lg">
                 <p className="font-medium">Founded in 2023</p>
-                <p className="text-sm text-gray-600">San Francisco, CA</p>
+                <p className="text-sm text-gray-600">Kurunegala, Sri Lanka</p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Key Stats */}
-        <section className="py-16 px-4">
-          <div className="container mx-auto">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              <div className="text-center">
-                <div className="bg-brand-blue/10 p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                  <Users className="text-brand-blue h-8 w-8" />
-                </div>
-                <div className="text-4xl font-bold mb-2">10k+</div>
+        {/* Stats Section */}
+        <section className="py-16 px-4 bg-white">
+          <div className="container mx-auto max-w-6xl">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+              <div>
+                <p className="text-4xl font-bold text-brand-blue mb-2">100K+</p>
                 <p className="text-gray-600">Active Learners</p>
               </div>
-              
-              <div className="text-center">
-                <div className="bg-brand-teal/10 p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                  <GraduationCap className="text-brand-teal h-8 w-8" />
-                </div>
-                <div className="text-4xl font-bold mb-2">50k+</div>
-                <p className="text-gray-600">Courses Analyzed</p>
+              <div>
+                <p className="text-4xl font-bold text-brand-purple mb-2">10K+</p>
+                <p className="text-gray-600">Courses Available</p>
               </div>
-              
-              <div className="text-center">
-                <div className="bg-brand-purple/10 p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                  <Globe className="text-brand-purple h-8 w-8" />
-                </div>
-                <div className="text-4xl font-bold mb-2">15+</div>
-                <p className="text-gray-600">Partner Platforms</p>
-              </div>
-              
-              <div className="text-center">
-                <div className="bg-green-500/10 p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                  <Trophy className="text-green-500 h-8 w-8" />
-                </div>
-                <div className="text-4xl font-bold mb-2">92%</div>
+              <div>
+                <p className="text-4xl font-bold text-brand-teal mb-2">95%</p>
                 <p className="text-gray-600">Satisfaction Rate</p>
+              </div>
+              <div>
+                <p className="text-4xl font-bold text-green-600 mb-2">50+</p>
+                <p className="text-gray-600">Countries Served</p>
               </div>
             </div>
           </div>
         </section>
-        
+
         {/* Our Story */}
         <section className="py-20 px-4 bg-gray-50">
           <div className="container mx-auto max-w-4xl">
             <div className="text-center mb-16">
               <h2 className="text-3xl font-bold mb-4">Our Story</h2>
               <p className="text-xl text-gray-600">
-                How we went from an idea to transforming online education
+                How we're revolutionizing online learning with AI
               </p>
             </div>
             
@@ -107,7 +143,7 @@ const About = () => {
                 <div className="md:col-span-5">
                   <h3 className="text-xl font-bold mb-2">The Beginning</h3>
                   <p className="text-gray-600">
-                    Our founders, Alex Chen and Maria Rodriguez, both experienced the challenges of finding the right courses for their career transitions. They saw a gap in the market: despite thousands of available courses, people struggled to find the ones that matched their goals and learning styles.
+                    Our founders, Tharanga Pradeep and Wathsala Dasanayaka, both experienced the challenges of finding the right courses for their career transitions. They saw a gap in the market: despite thousands of available courses, people struggled to find the ones that matched their goals and learning styles.
                   </p>
                 </div>
               </div>
@@ -128,20 +164,6 @@ const About = () => {
               
               <div className="grid md:grid-cols-6 gap-8 items-center">
                 <div className="md:col-span-1 flex justify-center">
-                  <div className="bg-white border border-gray-200 rounded-full w-16 h-16 flex items-center justify-center font-bold text-brand-purple text-2xl shadow-sm">
-                    2023
-                  </div>
-                </div>
-                <div className="md:col-span-5">
-                  <h3 className="text-xl font-bold mb-2">Platform Launch</h3>
-                  <p className="text-gray-600">
-                    We launched LearnSmartly with partnerships across 15 major learning platforms. Within the first three months, over 5,000 learners joined, and the results were remarkable: 92% reported that our recommendations significantly improved their learning outcomes.
-                  </p>
-                </div>
-              </div>
-              
-              <div className="grid md:grid-cols-6 gap-8 items-center">
-                <div className="md:col-span-1 flex justify-center">
                   <div className="bg-white border border-gray-200 rounded-full w-16 h-16 flex items-center justify-center font-bold text-green-500 text-2xl shadow-sm">
                     Now
                   </div>
@@ -156,9 +178,9 @@ const About = () => {
             </div>
           </div>
         </section>
-        
-        {/* Our Team */}
-        <section className="py-20 px-4">
+
+        {/* Team Section */}
+        <section className="py-20 px-4 bg-white">
           <div className="container mx-auto max-w-6xl">
             <div className="text-center mb-16">
               <h2 className="text-3xl font-bold mb-4">Meet Our Team</h2>
@@ -168,45 +190,8 @@ const About = () => {
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[
-                {
-                  name: 'Alex Chen',
-                  role: 'Co-Founder & CEO',
-                  image: 'https://randomuser.me/api/portraits/men/32.jpg',
-                  bio: 'Former Education Technology Director with a passion for making quality education accessible to everyone.',
-                },
-                {
-                  name: 'Maria Rodriguez',
-                  role: 'Co-Founder & CTO',
-                  image: 'https://randomuser.me/api/portraits/women/44.jpg',
-                  bio: 'AI researcher with a Ph.D. in Machine Learning and 10+ years of experience in educational technology.',
-                },
-                {
-                  name: 'James Wilson',
-                  role: 'Head of Product',
-                  image: 'https://randomuser.me/api/portraits/men/46.jpg',
-                  bio: 'Product leader with experience at top EdTech companies, passionate about user-centered design.',
-                },
-                {
-                  name: 'Sarah Johnson',
-                  role: 'Head of Partnerships',
-                  image: 'https://randomuser.me/api/portraits/women/68.jpg',
-                  bio: 'Former education platform executive with extensive experience in building strategic partnerships.',
-                },
-                {
-                  name: 'David Kim',
-                  role: 'Lead AI Engineer',
-                  image: 'https://randomuser.me/api/portraits/men/64.jpg',
-                  bio: 'Machine learning specialist with expertise in recommendation systems and natural language processing.',
-                },
-                {
-                  name: 'Priya Patel',
-                  role: 'Head of Learning Design',
-                  image: 'https://randomuser.me/api/portraits/women/63.jpg',
-                  bio: 'Educational psychologist with a focus on optimizing learning experiences for different learning styles.',
-                },
-              ].map((member, i) => (
-                <div key={i} className="bg-white rounded-xl shadow-sm overflow-hidden">
+              {teamMembers.map((member, i) => (
+                <div key={i} className="bg-white rounded-xl shadow-sm overflow-hidden border hover:shadow-lg transition-shadow">
                   <div className="h-64 overflow-hidden">
                     <img
                       src={member.image}
@@ -251,12 +236,12 @@ const About = () => {
               <div className="bg-white p-8 rounded-xl shadow-sm">
                 <h3 className="font-bold text-xl mb-4 flex items-center">
                   <div className="bg-brand-teal/10 p-2 rounded-lg mr-3">
-                    <Clock className="text-brand-teal h-5 w-5" />
+                    <Brain className="text-brand-teal h-5 w-5" />
                   </div>
-                  Efficiency
+                  AI-Powered
                 </h3>
                 <p className="text-gray-600">
-                  We respect your time. Our AI helps you find the right courses quickly, avoiding wasted time on content that doesn't serve your goals.
+                  We harness the power of artificial intelligence to provide personalized, data-driven recommendations that help learners achieve their goals faster.
                 </p>
               </div>
               
@@ -291,8 +276,7 @@ const About = () => {
                   </Button>
                 </Link>
                 <Link to="/contact">
-                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 w-full sm:w-auto">
-                    <Mail size={18} className="mr-2" />
+                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-brand-blue w-full sm:w-auto">
                     Contact Us
                   </Button>
                 </Link>

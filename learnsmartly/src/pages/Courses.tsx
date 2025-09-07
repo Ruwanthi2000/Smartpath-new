@@ -1,378 +1,479 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
-import CourseCard, { CourseCardProps } from '@/components/CourseCard';
+import { useSession } from '@/hooks/useAuth';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { Search, Filter, X, SlidersHorizontal } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { 
+  Search, 
+  Filter, 
+  Star, 
+  Clock, 
+  Users, 
+  BookOpen,
+  Brain,
+  Sparkles,
+  ExternalLink,
+  TrendingUp,
+  Award
+} from 'lucide-react';
 
-// Mock categories
-const categories = [
-  'Web Development',
-  'Data Science',
-  'AI & ML',
-  'Cloud Computing',
-  'Mobile Development',
-  'DevOps',
-  'Cybersecurity',
-  'UI/UX Design',
-  'Business',
-  'Marketing',
-];
+interface Course {
+  id: number;
+  title: string;
+  description: string;
+  platform: 'Coursera' | 'Udemy' | 'edX';
+  instructor: string;
+  rating: number;
+  duration: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  price: string;
+  category: string;
+  enrollments: number;
+  matchPercentage?: number;
+  isRecommended?: boolean;
+  aiReason?: string;
+  url: string;
+}
 
-// Mock levels
-const levels = ['Beginner', 'Intermediate', 'Advanced'];
-
-// Mock durations
-const durations = ['< 4 weeks', '4-8 weeks', '8-12 weeks', '> 12 weeks'];
-
-// Mock data for courses
-const mockCourses: CourseCardProps[] = [
+// Mock courses data from all three platforms
+const mockCourses: Course[] = [
+  // Coursera Courses
   {
-    id: '1',
-    title: 'Machine Learning Fundamentals',
-    description: 'Learn the basics of machine learning algorithms and their applications in real-world scenarios.',
-    image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'AI & ML',
-    level: 'Beginner',
-    duration: '8 weeks',
-    enrolledStudents: 4850,
-    rating: 4.8,
+    id: 1,
+    title: "Machine Learning Specialization",
+    description: "Learn the fundamentals of machine learning and deep learning with hands-on projects.",
+    platform: "Coursera",
+    instructor: "Andrew Ng",
+    rating: 4.9,
+    duration: "11 weeks",
+    level: "Intermediate",
+    price: "$49/month",
+    category: "Machine Learning",
+    enrollments: 850000,
+    url: "https://coursera.org/specializations/machine-learning",
     matchPercentage: 98,
+    isRecommended: true,
+    aiReason: "Perfect match for your AI/ML interests and intermediate skill level"
   },
   {
-    id: '2',
-    title: 'Advanced Web Development with React',
-    description: 'Master the art of building modern web applications with React, Redux, and related technologies.',
-    image: 'https://images.unsplash.com/photo-1633356122102-3fe601e05bd2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'Web Development',
-    level: 'Intermediate',
-    duration: '10 weeks',
-    enrolledStudents: 3720,
-    rating: 4.6,
-    matchPercentage: 85,
-  },
-  {
-    id: '3',
-    title: 'Data Science for Business',
-    description: 'Learn how to apply data science techniques to solve business problems and make data-driven decisions.',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'Data Science',
-    level: 'Intermediate',
-    duration: '12 weeks',
-    enrolledStudents: 2980,
+    id: 2,
+    title: "Google Data Analytics Certificate",
+    description: "Prepare for a career in data analytics with Google's professional certificate program.",
+    platform: "Coursera",
+    instructor: "Google",
     rating: 4.7,
-    matchPercentage: 92,
+    duration: "6 months",
+    level: "Beginner",
+    price: "$39/month",
+    category: "Data Science",
+    enrollments: 500000,
+    url: "https://coursera.org/professional-certificates/google-data-analytics"
   },
+  // Udemy Courses
   {
-    id: '4',
-    title: 'Cloud Architecture on AWS',
-    description: 'Become a cloud architect and learn to design, deploy, and manage applications on AWS.',
-    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'Cloud Computing',
-    level: 'Advanced',
-    duration: '14 weeks',
-    enrolledStudents: 1890,
-    rating: 4.9,
-    matchPercentage: 78,
-  },
-  {
-    id: '5',
-    title: 'iOS App Development with Swift',
-    description: 'Learn how to build iPhone and iPad applications using Swift and Xcode.',
-    image: 'https://images.unsplash.com/photo-1563206767-5b18f218e8de?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'Mobile Development',
-    level: 'Intermediate',
-    duration: '10 weeks',
-    enrolledStudents: 2560,
+    id: 3,
+    title: "The Complete Web Developer Course 2024",
+    description: "Learn web development from scratch with HTML, CSS, JavaScript, React, Node.js and more.",
+    platform: "Udemy",
+    instructor: "Rob Percival",
     rating: 4.5,
-    matchPercentage: 75,
+    duration: "30 hours",
+    level: "Beginner",
+    price: "$84.99",
+    category: "Web Development",
+    enrollments: 275000,
+    url: "https://udemy.com/course/the-complete-web-developer-course-2",
+    matchPercentage: 92,
+    isRecommended: true,
+    aiReason: "Great for building full-stack development skills"
   },
   {
-    id: '6',
-    title: 'Cybersecurity Fundamentals',
-    description: 'Master the essential principles and practices of modern cybersecurity.',
-    image: 'https://images.unsplash.com/photo-1563206767-0c8705383021?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'Cybersecurity',
-    level: 'Beginner',
-    duration: '8 weeks',
-    enrolledStudents: 3150,
-    rating: 4.7,
-    matchPercentage: 88,
+    id: 4,
+    title: "Python for Data Science and Machine Learning",
+    description: "Learn how to use NumPy, Pandas, Seaborn, Matplotlib, Plotly, Scikit-Learn, and more!",
+    platform: "Udemy",
+    instructor: "Jose Portilla",
+    rating: 4.6,
+    duration: "25 hours",
+    level: "Intermediate",
+    price: "$94.99",
+    category: "Data Science",
+    enrollments: 180000,
+    url: "https://udemy.com/course/python-for-data-science-and-machine-learning-bootcamp"
   },
+  // edX Courses
   {
-    id: '7',
-    title: 'DevOps CI/CD Pipeline Implementation',
-    description: 'Learn how to implement continuous integration and continuous deployment pipelines.',
-    image: 'https://images.unsplash.com/photo-1607799279861-4dd421887fb3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'DevOps',
-    level: 'Advanced',
-    duration: '6 weeks',
-    enrolledStudents: 1780,
+    id: 5,
+    title: "CS50's Introduction to Computer Science",
+    description: "Harvard's introduction to computer science and programming using C, Python, SQL, and more.",
+    platform: "edX",
+    instructor: "David Malan",
     rating: 4.8,
-    matchPercentage: 83,
+    duration: "12 weeks",
+    level: "Beginner",
+    price: "Free (Verified: $99)",
+    category: "Computer Science",
+    enrollments: 400000,
+    url: "https://edx.org/course/introduction-computer-science-harvardx-cs50x",
+    matchPercentage: 89,
+    isRecommended: true,
+    aiReason: "Excellent foundation for computer science fundamentals"
   },
   {
-    id: '8',
-    title: 'UI/UX Design Principles',
-    description: 'Master the fundamentals of user interface and user experience design.',
-    image: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'UI/UX Design',
-    level: 'Beginner',
-    duration: '8 weeks',
-    enrolledStudents: 4200,
-    rating: 4.6,
-    matchPercentage: 92,
-  },
-  {
-    id: '9',
-    title: 'Digital Marketing Strategy',
-    description: 'Develop effective digital marketing strategies for businesses of all sizes.',
-    image: 'https://images.unsplash.com/photo-1571677246347-5040e090e18b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'Marketing',
-    level: 'Intermediate',
-    duration: '6 weeks',
-    enrolledStudents: 3850,
-    rating: 4.4,
-    matchPercentage: 72,
-  },
-  {
-    id: '10',
-    title: 'Business Analytics with Python',
-    description: 'Learn how to use Python for business analytics and decision-making.',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'Business',
-    level: 'Intermediate',
-    duration: '10 weeks',
-    enrolledStudents: 2670,
-    rating: 4.5,
-    matchPercentage: 80,
-  },
-  {
-    id: '11',
-    title: 'Deep Learning Specialization',
-    description: 'Advanced course on neural networks and deep learning techniques.',
-    image: 'https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'AI & ML',
-    level: 'Advanced',
-    duration: '16 weeks',
-    enrolledStudents: 1950,
-    rating: 4.9,
-    matchPercentage: 95,
-  },
-  {
-    id: '12',
-    title: 'Frontend Development with Vue.js',
-    description: 'Learn how to build modern web interfaces with Vue.js framework.',
-    image: 'https://images.unsplash.com/photo-1581276879432-15e50529f34b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    category: 'Web Development',
-    level: 'Intermediate',
-    duration: '8 weeks',
-    enrolledStudents: 2840,
+    id: 6,
+    title: "MIT Introduction to Computational Thinking",
+    description: "Learn computational thinking using the Julia programming language with applications to modeling.",
+    platform: "edX",
+    instructor: "MIT",
     rating: 4.7,
-    matchPercentage: 82,
-  },
+    duration: "15 weeks",
+    level: "Advanced",
+    price: "Free (Verified: $149)",
+    category: "Computer Science",
+    enrollments: 75000,
+    url: "https://edx.org/course/introduction-to-computational-thinking-and-data-science"
+  }
 ];
 
-const Courses: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedLevels, setSelectedLevels] = useState<string[]>([]);
-  const [selectedDurations, setSelectedDurations] = useState<string[]>([]);
-  const [ratingFilter, setRatingFilter] = useState<number[]>([0]);
-  const [showFilters, setShowFilters] = useState(false);
+const Courses = () => {
+  const { isAuthenticated, user } = useSession();
+  const [courses, setCourses] = useState<Course[]>(mockCourses);
+  const [filteredCourses, setFilteredCourses] = useState<Course[]>(mockCourses);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedPlatform, setSelectedPlatform] = useState<string>('all');
+  const [selectedLevel, setSelectedLevel] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [loading, setLoading] = useState(false);
+  const [showRecommendedOnly, setShowRecommendedOnly] = useState(false);
 
-  // Filter courses based on search and filters
-  const filteredCourses = mockCourses.filter((course) => {
-    // Search filter
-    const matchesSearch = searchTerm === '' || 
-      course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.description.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    // Category filter
-    const matchesCategory = selectedCategories.length === 0 || 
-      selectedCategories.includes(course.category);
-    
-    // Level filter
-    const matchesLevel = selectedLevels.length === 0 || 
-      selectedLevels.includes(course.level);
-    
-    // Duration filter (simplified)
-    const matchesDuration = selectedDurations.length === 0 || 
-      selectedDurations.some(duration => course.duration.includes(duration));
-    
-    // Rating filter
-    const matchesRating = course.rating >= ratingFilter[0];
-    
-    return matchesSearch && matchesCategory && matchesLevel && matchesDuration && matchesRating;
-  });
+  useEffect(() => {
+    filterCourses();
+  }, [courses, searchQuery, selectedPlatform, selectedLevel, selectedCategory, showRecommendedOnly]);
 
-  // Clear all filters
-  const clearFilters = () => {
-    setSelectedCategories([]);
-    setSelectedLevels([]);
-    setSelectedDurations([]);
-    setRatingFilter([0]);
+  const filterCourses = () => {
+    let filtered = courses;
+
+    if (searchQuery) {
+      filtered = filtered.filter(course =>
+        course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        course.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        course.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        course.instructor.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    if (selectedPlatform !== 'all') {
+      filtered = filtered.filter(course => course.platform === selectedPlatform);
+    }
+
+    if (selectedLevel !== 'all') {
+      filtered = filtered.filter(course => course.level === selectedLevel);
+    }
+
+    if (selectedCategory !== 'all') {
+      filtered = filtered.filter(course => course.category === selectedCategory);
+    }
+
+    if (showRecommendedOnly && isAuthenticated) {
+      filtered = filtered.filter(course => course.isRecommended);
+    }
+
+    // Sort by recommendation score if authenticated, otherwise by rating
+    if (isAuthenticated) {
+      filtered.sort((a, b) => (b.matchPercentage || 0) - (a.matchPercentage || 0));
+    } else {
+      filtered.sort((a, b) => b.rating - a.rating);
+    }
+
+    setFilteredCourses(filtered);
   };
+
+  const getPlatformColor = (platform: string) => {
+    switch (platform) {
+      case 'Coursera': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'Udemy': return 'bg-purple-100 text-purple-800 border-purple-200';
+      case 'edX': return 'bg-green-100 text-green-800 border-green-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const getLevelColor = (level: string) => {
+    switch (level) {
+      case 'Beginner': return 'bg-green-100 text-green-800';
+      case 'Intermediate': return 'bg-yellow-100 text-yellow-800';
+      case 'Advanced': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const categories = [...new Set(courses.map(course => course.category))];
 
   return (
     <div className="min-h-screen flex flex-col">
       <NavBar />
-      <main className="flex-grow py-12 px-4">
-        <div className="container mx-auto">
-          <div className="mb-10">
-            <h1 className="text-3xl font-bold mb-2">Explore Courses</h1>
-            <p className="text-gray-600">Discover courses tailored to your learning goals</p>
+      <main className="flex-grow py-8 px-4 bg-gray-50">
+        <div className="container mx-auto max-w-7xl">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-4 flex items-center">
+              <BookOpen className="mr-3 h-10 w-10 text-brand-blue" />
+              {isAuthenticated ? 'Your Personalized Course Catalog' : 'Explore Courses from Top Platforms'}
+            </h1>
+            <p className="text-xl text-gray-600">
+              {isAuthenticated 
+                ? 'AI-curated courses from Coursera, Udemy, and edX tailored to your learning goals'
+                : 'Discover 10,000+ courses from the world\'s leading learning platforms'
+              }
+            </p>
           </div>
-          
-          <div className="mb-8 flex flex-col md:flex-row gap-4">
-            <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-              <Input
-                placeholder="Search for courses..."
-                className="pl-10"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <Button 
-              variant="outline" 
-              className="md:w-auto"
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              <Filter size={18} className="mr-2" />
-              {showFilters ? "Hide Filters" : "Show Filters"}
-            </Button>
+
+          {/* Platform Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <Card className="border-l-4 border-l-blue-500">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-blue-700">Coursera</h3>
+                    <p className="text-2xl font-bold">3,500+</p>
+                    <p className="text-sm text-gray-600">University courses & certificates</p>
+                  </div>
+                  <div className="bg-blue-100 p-3 rounded-full">
+                    <Award className="h-6 w-6 text-blue-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-l-4 border-l-purple-500">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-purple-700">Udemy</h3>
+                    <p className="text-2xl font-bold">5,000+</p>
+                    <p className="text-sm text-gray-600">Practical skills & bootcamps</p>
+                  </div>
+                  <div className="bg-purple-100 p-3 rounded-full">
+                    <TrendingUp className="h-6 w-6 text-purple-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-l-4 border-l-green-500">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-green-700">edX</h3>
+                    <p className="text-2xl font-bold">1,500+</p>
+                    <p className="text-sm text-gray-600">Academic & professional programs</p>
+                  </div>
+                  <div className="bg-green-100 p-3 rounded-full">
+                    <BookOpen className="h-6 w-6 text-green-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
-          
-          {showFilters && (
-            <div className="mb-8 p-4 bg-gray-50 rounded-lg border border-gray-100">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="font-semibold flex items-center">
-                  <SlidersHorizontal size={18} className="mr-2" />
-                  Filters
-                </h2>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={clearFilters} 
-                  className="text-sm text-gray-500 hover:text-gray-700"
-                >
-                  <X size={14} className="mr-1" />
-                  Clear All
-                </Button>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                {/* Categories */}
-                <div>
-                  <h3 className="font-medium mb-3">Categories</h3>
-                  <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
-                    {categories.map((category) => (
-                      <div key={category} className="flex items-center">
-                        <Checkbox
-                          id={`category-${category}`}
-                          checked={selectedCategories.includes(category)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedCategories([...selectedCategories, category]);
-                            } else {
-                              setSelectedCategories(selectedCategories.filter(c => c !== category));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`category-${category}`} className="ml-2">
-                          {category}
-                        </Label>
-                      </div>
-                    ))}
+
+          {/* AI Recommendation Banner */}
+          {isAuthenticated && (
+            <Card className="mb-8 border-l-4 border-l-brand-purple bg-gradient-to-r from-purple-50 to-blue-50">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Brain className="h-10 w-10 text-brand-purple mr-4" />
+                    <div>
+                      <h3 className="font-semibold text-xl flex items-center">
+                        <Sparkles className="h-5 w-5 mr-2" />
+                        AI-Powered Course Recommendations
+                      </h3>
+                      <p className="text-gray-600 mt-1">
+                        Based on your skill assessment, learning preferences, and career goals. 
+                        Courses are ranked by relevance and match percentage.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant={showRecommendedOnly ? "default" : "outline"}
+                      onClick={() => setShowRecommendedOnly(!showRecommendedOnly)}
+                    >
+                      {showRecommendedOnly ? 'Show All' : 'Recommended Only'}
+                    </Button>
                   </div>
                 </div>
-                
-                {/* Levels */}
-                <div>
-                  <h3 className="font-medium mb-3">Level</h3>
-                  <div className="space-y-2">
-                    {levels.map((level) => (
-                      <div key={level} className="flex items-center">
-                        <Checkbox
-                          id={`level-${level}`}
-                          checked={selectedLevels.includes(level)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedLevels([...selectedLevels, level]);
-                            } else {
-                              setSelectedLevels(selectedLevels.filter(l => l !== level));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`level-${level}`} className="ml-2">
-                          {level}
-                        </Label>
-                      </div>
-                    ))}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Search and Filters */}
+          <Card className="mb-8">
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                <div className="flex gap-4">
+                  <div className="flex-1 relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                    <Input
+                      placeholder="Search courses, instructors, or topics..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
                   </div>
+                  <Button variant="outline" className="flex items-center">
+                    <Filter className="h-4 w-4 mr-2" />
+                    Filters
+                  </Button>
                 </div>
                 
-                {/* Duration */}
-                <div>
-                  <h3 className="font-medium mb-3">Duration</h3>
-                  <div className="space-y-2">
-                    {durations.map((duration) => (
-                      <div key={duration} className="flex items-center">
-                        <Checkbox
-                          id={`duration-${duration}`}
-                          checked={selectedDurations.includes(duration)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedDurations([...selectedDurations, duration]);
-                            } else {
-                              setSelectedDurations(selectedDurations.filter(d => d !== duration));
-                            }
-                          }}
-                        />
-                        <Label htmlFor={`duration-${duration}`} className="ml-2">
-                          {duration}
-                        </Label>
-                      </div>
+                <div className="flex flex-wrap gap-4">
+                  <select
+                    value={selectedPlatform}
+                    onChange={(e) => setSelectedPlatform(e.target.value)}
+                    className="px-3 py-2 border rounded-md bg-white"
+                  >
+                    <option value="all">All Platforms</option>
+                    <option value="Coursera">Coursera</option>
+                    <option value="Udemy">Udemy</option>
+                    <option value="edX">edX</option>
+                  </select>
+
+                  <select
+                    value={selectedLevel}
+                    onChange={(e) => setSelectedLevel(e.target.value)}
+                    className="px-3 py-2 border rounded-md bg-white"
+                  >
+                    <option value="all">All Levels</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    className="px-3 py-2 border rounded-md bg-white"
+                  >
+                    <option value="all">All Categories</option>
+                    {categories.map(category => (
+                      <option key={category} value={category}>{category}</option>
                     ))}
-                  </div>
-                </div>
-                
-                {/* Rating */}
-                <div>
-                  <h3 className="font-medium mb-3">Minimum Rating: {ratingFilter[0].toFixed(1)}</h3>
-                  <Slider
-                    value={ratingFilter}
-                    min={0}
-                    max={5}
-                    step={0.1}
-                    onValueChange={setRatingFilter}
-                    className="py-4"
-                  />
+                  </select>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Course Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredCourses.map((course) => (
+              <Card key={course.id} className="hover:shadow-xl transition-all duration-300 group">
+                <CardHeader>
+                  <div className="flex justify-between items-start mb-3">
+                    <Badge className={getPlatformColor(course.platform)}>
+                      {course.platform}
+                    </Badge>
+                    {course.isRecommended && isAuthenticated && (
+                      <Badge className="bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+                        <Sparkles className="h-3 w-3 mr-1" />
+                        {course.matchPercentage}% Match
+                      </Badge>
+                    )}
+                  </div>
+                  <CardTitle className="text-lg leading-tight group-hover:text-brand-blue transition-colors">
+                    {course.title}
+                  </CardTitle>
+                  <p className="text-sm text-gray-600 line-clamp-2">
+                    {course.description}
+                  </p>
+                </CardHeader>
+
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between text-sm text-gray-600">
+                      <span className="flex items-center">
+                        <Users className="h-4 w-4 mr-1" />
+                        {course.instructor}
+                      </span>
+                      <span className="flex items-center">
+                        <Clock className="h-4 w-4 mr-1" />
+                        {course.duration}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <div className="flex items-center">
+                          <Star className="h-4 w-4 text-yellow-400 mr-1" />
+                          <span className="text-sm font-medium">{course.rating}</span>
+                        </div>
+                        <Badge className={getLevelColor(course.level)} variant="secondary">
+                          {course.level}
+                        </Badge>
+                      </div>
+                      <span className="font-semibold text-brand-blue">
+                        {course.price}
+                      </span>
+                    </div>
+
+                    {course.aiReason && isAuthenticated && (
+                      <div className="bg-purple-50 p-3 rounded-lg border border-purple-200">
+                        <p className="text-xs text-purple-700 flex items-start">
+                          <Brain className="h-3 w-3 mr-1 mt-0.5 flex-shrink-0" />
+                          {course.aiReason}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex gap-2">
+                      <Button className="flex-1" variant="outline">
+                        View Details
+                      </Button>
+                      <Button 
+                        className="flex-1"
+                        onClick={() => window.open(course.url, '_blank')}
+                      >
+                        Enroll Now
+                        <ExternalLink className="ml-2 h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {filteredCourses.length === 0 && (
+            <div className="text-center py-16">
+              <BookOpen className="h-20 w-20 text-gray-300 mx-auto mb-6" />
+              <h3 className="text-2xl font-semibold text-gray-600 mb-3">
+                No courses found
+              </h3>
+              <p className="text-gray-500 mb-6">
+                Try adjusting your search criteria or filters to find more courses
+              </p>
+              <Button onClick={() => {
+                setSearchQuery('');
+                setSelectedPlatform('all');
+                setSelectedLevel('all');
+                setSelectedCategory('all');
+                setShowRecommendedOnly(false);
+              }}>
+                Clear All Filters
+              </Button>
             </div>
           )}
-          
-          {filteredCourses.length > 0 ? (
-            <>
-              <p className="text-gray-500 mb-4">{filteredCourses.length} courses found</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredCourses.map((course) => (
-                  <CourseCard key={course.id} {...course} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="text-center py-12">
-              <h3 className="text-xl font-semibold mb-2">No courses found</h3>
-              <p className="text-gray-600 mb-6">Try adjusting your search or filters</p>
-              <Button onClick={clearFilters}>Clear All Filters</Button>
+
+          {/* Load More */}
+          {filteredCourses.length > 0 && (
+            <div className="text-center mt-12">
+              <Button variant="outline" size="lg">
+                Load More Courses
+              </Button>
             </div>
           )}
         </div>

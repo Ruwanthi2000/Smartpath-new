@@ -1,12 +1,10 @@
-# users/urls.py  
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
-from .views import UserViewSet, UserPreferenceViewSet, login_view   
-router = DefaultRouter()
-router.register(r'users', UserViewSet)
-router.register(r'preferences', UserPreferenceViewSet)
+from django.urls import path
+from . import views
 
 urlpatterns = [
-    path('', include(router.urls)),
-    path('login/', login_view, name='login'),
+    path('register/', views.register_user, name='register'),
+    path('login/', views.login_user, name='login'),
+    path('logout/', views.logout_user, name='logout'),
+    path('check-session/', views.check_session, name='check_session'),
+    path('skill-assessment/', views.skill_assessment, name='skill_assessment'),
 ]
